@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!--
+  每日早报（交互式待办版）
+  说明：这份网页需通过 http(s) 链接在微信内置浏览器里打开才能交互；
+        微信里直接打开 .html 文件附件时预览不运行 JS，按钮无效。
+  生成日期：2026-12-29
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
+<title>早报 · 12月29日 星期二</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --card:#fffdf8; --ink:#1f2430; --sub:#6b7280;
+    --line:#ece5d8; --accent:#d97706; --accent-soft:#fef3c7;
+    --blue:#3b82f6; --blue-soft:#eff6ff; --green:#16a34a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.6; font-size:16px;
+    padding:0 0 40px;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+  header{padding:28px 0 14px}
+  .date{font-size:13px;letter-spacing:.12em;color:var(--accent);font-weight:600}
+  h1{margin:6px 0 4px;font-size:28px;line-height:1.2;letter-spacing:.02em}
+  .hello{color:var(--sub);font-size:14px;margin:0}
+
+  section{margin-top:22px}
+  .sec-title{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:.04em}
+  .sec-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .sec-title small{font-weight:400;color:var(--sub);font-size:12px;margin-left:auto}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+
+  /* 天气 */
+  .weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wx{padding:14px}
+  .wx .city{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+  .wx .city .pin{font-size:12px;color:var(--sub);font-weight:400}
+  .wx .icon{font-size:34px;line-height:1;margin:8px 0 2px}
+  .wx .temp{font-size:30px;font-weight:700;line-height:1.1}
+  .wx .temp span{font-size:13px;font-weight:400;color:var(--sub);margin-left:4px}
+  .wx .desc{font-size:13px;color:var(--sub);margin:2px 0 10px}
+  .wx .meta{font-size:12px;color:var(--sub);display:grid;gap:3px}
+  .wx .meta b{color:var(--ink);font-weight:600}
+  .tip{margin-top:10px;background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:13px;color:#92400e}
+
+  /* 待办（可添加、可打勾、可删除） */
+  .add-row{display:flex;gap:8px;margin-bottom:10px}
+  .add-row input{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:14px;
+    padding:12px 14px;font-size:15px;color:var(--ink);outline:none;font-family:inherit;
+  }
+  .add-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .add-row input::placeholder{color:#b8b2a6}
+  .add-row button{
+    flex:0 0 auto;border:none;border-radius:14px;padding:0 18px;background:var(--accent);color:#fff;
+    font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;height:46px;
+  }
+  .add-row button:active{opacity:.85}
+  .todo-list{display:grid;gap:8px}
+  .todo{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none;transition:opacity .15s}
+  .todo .box{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid #cfc7b8;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;transition:all .15s}
+  .todo .txt{font-size:15px;font-weight:500;word-break:break-word;flex:1}
+  .todo .del{flex:0 0 auto;border:none;background:transparent;color:#c4bcae;font-size:20px;line-height:1;padding:2px 4px;cursor:pointer;font-family:inherit}
+  .todo.done .box{background:var(--green);border-color:var(--green);color:#fff}
+  .todo.done .txt{text-decoration:line-through;color:var(--sub)}
+  .to-do-empty{font-size:13.5px;color:var(--sub);text-align:center;padding:14px 6px}
+  .progress-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--sub)}
+  .bar{flex:1;height:6px;border-radius:99px;background:#ece5d8;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .25s}
+
+  /* 新闻 */
+  .news{display:grid;gap:10px}
+  .n{padding:15px 16px}
+  .n .k{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+  .n h3{margin:4px 0 6px;font-size:16px;line-height:1.45}
+  .n p{margin:0;font-size:13.5px;color:var(--sub)}
+  .rel{margin-top:10px;background:var(--blue-soft);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:8px 10px;font-size:13.5px;color:#1e3a8a}
+  .rel b{display:block;font-size:11px;letter-spacing:.08em;color:var(--blue);margin-bottom:1px}
+
+  footer{margin-top:28px;font-size:11.5px;color:#9ca3af;text-align:center;line-height:1.8}
+  @media (max-width:340px){ .weather-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body data-day="2026-12-29">
+<div class="wrap">
+
+  <header>
+    <div class="date">2026年12月29日 · 星期二 · 早报</div>
+    <h1>早上好 ☀️</h1>
+    <p class="hello">温州 ／ 南昌 天气 · 今日待办 · 3 条财经</p>
+  </header>
+
+  <!-- 天气 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>今日天气<small>更新于 07:35</small></div>
+    <div class="weather-grid">
+
+      <div class="card wx">
+        <div class="city">📍 温州 <span class="pin">浙江</span></div>
+        <div class="icon">🌫️</div>
+        <div class="temp">7°<span>体感 4°</span></div>
+        <div class="desc">烟霾，白天转阴 · 偏北风 4 km/h</div>
+        <div class="meta">
+          <div>今日 <b>4° ~ 14°</b></div>
+          <div>湿度 <b>68%</b> · 降水 <b>20%</b></div>
+          <div>明日 <b>9° ~ 13°</b> 小雨</div>
+        </div>
+      </div>
+
+      <div class="card wx">
+        <div class="city">📍 南昌 <span class="pin">江西</span></div>
+        <div class="icon">🌫️</div>
+        <div class="temp">3°<span>体感 2°</span></div>
+        <div class="desc">霾，午后转多云 · 偏北风 5 km/h</div>
+        <div class="meta">
+          <div>今日 <b>3° ~ 13°</b></div>
+          <div>湿度 <b>70%</b> · 降水 <b>11%</b></div>
+          <div>明日 <b>5° ~ 15°</b> 多云</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="tip">🧣 两地清晨只有 3~7°、白天才 13~14°，温差 10° 以上，外套里加一件内搭，早八别只套一件卫衣。今天温州、南昌都有霾，嗓子敏感就戴口罩。温州明天转小雨（降水概率约 57%），要出门顺手带把伞。</div>
+  </section>
+
+  <!-- 待办：用户自己填，可打勾、可删除 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>今日待办<small id="progText">0 / 0</small></div>
+    <div class="add-row">
+      <input id="todoInput" type="text" placeholder="今天要做什么？输入后点添加" autocomplete="off" enterkeyhint="done" maxlength="80">
+      <button id="todoAdd" type="button">添加</button>
+    </div>
+    <div class="todo-list" id="todoList"></div>
+    <div class="to-do-empty" id="todoEmpty">还没有待办，加一条试试，比如「复习第三章」</div>
+    <div class="progress-row"><div class="bar"><i id="bar"></i></div><span id="progText2">0 / 0</span></div>
+  </section>
+
+  <!-- 新闻 -->
+  <section>
+    <div class="sec-title"><span class="dot"></span>财经三两事<small>12月29日</small></div>
+    <div class="news">
+
+      <div class="card n">
+        <div class="k">A 股 · 地量新低</div>
+        <h3>沪指微跌 0.11% 收 3553.67 点，成交 1.13 万亿创近一年半地量，3300 多只个股下跌</h3>
+        <p>12 月 28 日三大指数低开震荡、涨跌不一：深证成指跌 0.34% 报 10274.88 点，创业板指涨 0.23% 报 2194.40 点，科创 50 跌 1.83% 报 1212.07 点。沪深两市成交 1.13 万亿元，比上一交易日再缩 919 亿元，为近一年半地量，只有 1 月 14 日 3.94 万亿元高点的三成左右；主力资金净流出约 138 亿元，两融余额再减近 200 亿元。光纤、PCB、网络安全、玻璃玻纤、稀土逆势走强，贵金属板块跌 3.37%、酒店餐饮和教育领跌，中公教育再跌 9.8% 跌破 1 元。</p>
+        <div class="rel"><b>和你有什么关系</b>成交缩到 1.13 万亿、3300 多只股票在跌，说明钱在往外走而不是往里进——这种地量里追当天涨停的网络安全、光纤小票，第二天被套的概率很高。手上的基金发绿先别急着补仓摊平，等元旦后成交量回来再看。另外中公教育已跌破 1 元、公告提示连续 20 个交易日低于 1 元就强制退市，1 元多的低价股别当彩票买。</div>
+      </div>
+
+      <div class="card n">
+        <div class="k">黄金 · 失守 3600</div>
+        <h3>现货黄金跌 1.24% 收 3594 美元、再失 3600 关口，金饰挂牌价跟着降到 1095 元/克</h3>
+        <p>12 月 28 日金价单边下行：现货黄金纽约收盘跌 1.24% 报 3594.12 美元/盎司，盘中最低探至 3581 美元；COMEX 黄金跌 1.18% 收 3588.20 美元，为 12 月 18 日以来最大单日跌幅。上期所黄金 Au99.99 夜盘收 774.4 元/克、跌 0.83%。金店挂牌价同步下调：老凤祥、周大福 1095 元/克（老凤祥较前一日降 3 元），周生生 1093 元、中国黄金 1086 元；A 股贵金属板块跌 3.37%，西部黄金、招金黄金跌约 5%。市场在押注美联储 2027 年继续收紧货币，无息资产黄金因此承压。</p>
+        <div class="rel"><b>和你有什么关系</b>同一天同一条街：金饰挂牌 1095 元/克，老凤祥投资金条 961 元/克，周大福回收只给 755 元/克——买金饰当投资，一克先亏 300 多。真要攒金就看投资金条或黄金 ETF；手链项链按首饰消费算，别安慰自己「能保值」。过节金店的克减、8 折活动，先算清每克实付多少钱再掏钱。</div>
+      </div>
+
+      <div class="card n">
+        <div class="k">央行 · 跨年最后一笔</div>
+        <h3>央行 28 日净投放 380 亿元、利率仍 1.25%，今天 4000 亿元 14 天逆回购到期</h3>
+        <p>12 月 28 日央行以固定利率、数量招标方式开展 560 亿元隔夜逆回购，利率 1.25% 与此前持平，当日有 180 亿元到期，公开市场净投放 380 亿元。年末资金价格小幅走高：DR001 报 1.2481%（上行 1.5BP），R007 上行 5.6BP 到 1.4432%，隔夜 Shibor 1.253%。本周公开市场合计到期 4180 亿元，其中今天（29 日）到期的 4000 亿元 14 天逆回购是最大一笔；多家机构认为央行会重启 7 天逆回购对冲，资金面平稳跨年的概率较大。</p>
+        <div class="rel"><b>和你有什么关系</b>政策利率和隔夜资金都在 1.25% 附近，意味着余额宝、零钱通这类货币基金的年化短期还是 1.2%~1.3%，生活费放里面图的是方便，不是收益。想多赚一点可以看国债逆回购（深市 1000 元起），月末和跨年那几天 1 天期年化常会冲高；但 12 月 31 日下的 1 天期要等 1 月 4 日资金才回来，元旦要用的钱别放进去。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    天气数据：wttr.in　·　新闻来源：财联社 / 新浪财经 / 新华财经 / 中国经济网 / 上海证券报<br>
+    生成于 2026-12-29 07:35
+  </footer>
+</div>
+
+<script>
+  (function(){
+    var DAY = document.body.getAttribute('data-day') || 'today';
+    var KEY = 'brief-todos-' + DAY;
+    var list = document.getElementById('todoList');
+    var empty = document.getElementById('todoEmpty');
+    var input = document.getElementById('todoInput');
+    var addBtn = document.getElementById('todoAdd');
+    var bar = document.getElementById('bar');
+    var p1 = document.getElementById('progText');
+    var p2 = document.getElementById('progText2');
+    var items = [];
+    try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); if(!Array.isArray(items)) items = []; } catch(e) { items = []; }
+    items = items.filter(function(x){ return x && typeof x.text === 'string'; });
+
+    function save(){
+      try { localStorage.setItem(KEY, JSON.stringify(items)); } catch(e) {}
+    }
+    function render(){
+      list.innerHTML = '';
+      items.forEach(function(it, i){
+        var row = document.createElement('div');
+        row.className = 'card todo' + (it.done ? ' done' : '');
+        var box = document.createElement('div');
+        box.className = 'box';
+        box.textContent = '✓';
+        var txt = document.createElement('div');
+        txt.className = 'txt';
+        txt.textContent = it.text;
+        var del = document.createElement('button');
+        del.className = 'del';
+        del.type = 'button';
+        del.setAttribute('aria-label', '删除');
+        del.textContent = '×';
+        row.appendChild(box); row.appendChild(txt); row.appendChild(del);
+        row.addEventListener('click', function(){
+          items[i].done = !items[i].done;
+          save(); render();
+        });
+        del.addEventListener('click', function(e){
+          e.stopPropagation();
+          items.splice(i, 1);
+          save(); render();
+        });
+        list.appendChild(row);
+      });
+      empty.style.display = items.length ? 'none' : 'block';
+      var done = items.filter(function(x){ return x.done; }).length;
+      var total = items.length;
+      p1.textContent = done + ' / ' + total;
+      p2.textContent = done + ' / ' + total;
+      bar.style.width = total ? Math.round(done / total * 100) + '%' : '0%';
+    }
+    function add(){
+      var t = (input.value || '').trim();
+      if(!t) return;
+      items.push({ text: t, done: false });
+      input.value = '';
+      input.focus();
+      save(); render();
+    }
+    addBtn.addEventListener('click', add);
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); add(); }
+    });
+    render();
+  })();
+</script>
+</body>
+</html>
