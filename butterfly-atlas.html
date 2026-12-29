@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>蝶 · 鳞翅手绘标本图录</title>
+<style>
+  :root{
+    --paper:#f1ebde;
+    --paper-2:#e7dfcd;
+    --ink:#1b1915;
+    --muted:#6b6153;
+    --line:rgba(27,25,21,.16);
+    --card:#fbf7ee;
+    --accent:#7a3b1d;
+    --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,"Times New Roman",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);background:
+      radial-gradient(1200px 600px at 85% -10%, #f8f4ea 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 40%, #efe7d6 0%, transparent 55%),
+      var(--paper);
+    font:16px/1.65 var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#d8c9a8}
+  button{font:inherit;color:inherit}
+  a{color:inherit}
+
+  header.hero{position:relative;min-height:92svh;display:flex;flex-direction:column;justify-content:center;padding:26px clamp(20px,6vw,84px) 30px;overflow:hidden;border-bottom:1px solid var(--line)}
+  .kicker{margin:0 0 14px;font-size:12px;letter-spacing:.32em;color:var(--muted)}
+  h1{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(88px,20vw,260px);line-height:.85;letter-spacing:.04em}
+  .lede{max-width:30ch;margin:22px 0 0;font-size:clamp(15px,1.4vw,18px);color:#3c372e}
+  .cta{margin-top:26px;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;font-size:15px;letter-spacing:.06em;border-bottom:1px solid var(--ink);padding-bottom:3px}
+  .cta span{display:inline-block;transition:transform .25s ease}
+  .cta:hover span{transform:translateY(4px)}
+  .flock{position:absolute;inset:0;pointer-events:none;z-index:0}
+  header.hero > :not(.flock){position:relative;z-index:2}
+  .flock-item{position:absolute;left:var(--x);top:var(--y);width:var(--w);opacity:var(--o);will-change:transform}
+  .flock-item svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 16px rgba(30,22,10,.16))}
+  .hero-foot{margin:38px 0 0;font-size:11.5px;letter-spacing:.22em;color:var(--muted)}
+  .hero-note{margin:14px 0 0;max-width:30ch;font-size:12px;color:var(--muted)}
+
+  section.gallery{padding:52px clamp(20px,6vw,84px) 30px;max-width:1340px;margin:0 auto}
+  .gal-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .gal-head h2{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,40px);letter-spacing:.04em}
+  .gal-head p{margin:0;color:var(--muted);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 6px}
+  @media (min-width:720px){ .grid{grid-template-columns:repeat(4,1fr);gap:10px 12px} }
+  @media (min-width:1080px){ .grid{grid-template-columns:repeat(5,1fr)} }
+
+  .spec{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:14px 12px 12px;border:1px solid transparent;border-radius:16px;background:transparent;text-align:left;cursor:pointer;transition:background .3s ease,border-color .3s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+  .spec:hover,.spec:focus-visible{background:var(--card);border-color:var(--line);outline:none}
+  .spec:hover{transform:translateY(-4px)}
+  .spec:hover .spec-art svg{transform:rotate(-2.5deg) scale(1.03)}
+  .spec-art svg{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .spec:focus-visible{box-shadow:0 0 0 2px var(--ink)}
+  .spec-art{display:grid;place-items:center;aspect-ratio:4/3;padding:4px 2px}
+  .spec-art svg{width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(40,30,12,.14))}
+  .spec-no{font-family:var(--serif);font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .spec-name{display:block;font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.03em;line-height:1.3}
+  .spec-latin{display:block;margin-top:2px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:12px;color:var(--muted)}
+
+  /* butterfly svg pieces */
+  .bf{overflow:visible}
+  .bf .wings{transform-box:view-box;transform-origin:100px 80px}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,20,12,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .modal[hidden]{display:none}
+  .sheet{position:relative;display:grid;grid-template-columns:1.05fr .95fr;width:min(880px,100%);max-height:92svh;overflow:auto;background:var(--card);border-radius:20px;box-shadow:0 30px 80px rgba(30,20,6,.3)}
+  .m-art{display:flex;align-items:center;justify-content:center;padding:28px 20px;background:radial-gradient(120% 90% at 30% 20%,#f7f0e2,#e9dfcb 70%)}
+  .m-art svg{width:min(100%,380px);height:auto;filter:drop-shadow(0 18px 20px rgba(40,30,12,.22))}
+  .m-body{padding:34px 28px 24px}
+  .m-kicker{margin:0 0 10px;font-size:12px;letter-spacing:.16em;color:var(--muted)}
+  .m-body h2{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:.03em}
+  .m-latin{margin:6px 0 0;font-family:Georgia,serif;font-style:italic;color:var(--muted);font-size:15px}
+  .m-note{margin:18px 0 0;font-size:15px;color:#35302a;line-height:1.75}
+  .m-facts{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:grid;gap:10px}
+  .m-facts div{display:flex;gap:14px}
+  .m-facts dt{flex:0 0 4em;font-size:12px;letter-spacing:.14em;color:var(--muted);padding-top:2px}
+  .m-facts dd{margin:0;font-size:14.5px}
+  .m-pal{display:flex;gap:8px;margin-top:18px}
+  .m-pal i{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .m-close{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;cursor:pointer;z-index:2}
+  .m-close:hover{background:#f0e7d6}
+  .m-nav{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 28px 24px;margin-top:-4px}
+  .m-nav button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13.5px}
+  .m-nav button:hover{background:#f1e9d8}
+  .m-count{font-family:var(--serif);font-size:13px;letter-spacing:.16em;color:var(--muted)}
+  @media (max-width:700px){
+    .sheet{grid-template-columns:1fr}
+    .m-art{padding:26px 18px 8px}
+    .m-art svg{width:min(70vw,260px)}
+    .m-body{padding:14px 22px 8px}
+    .m-nav{padding:0 22px 22px}
+  }
+
+  footer{padding:30px clamp(20px,6vw,84px) 42px;max-width:1340px;margin:0 auto;font-size:12px;color:var(--muted);line-height:1.8;border-top:1px solid var(--line)}
+  footer p{margin:0 0 4px}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="flock" id="flock" aria-hidden="true"></div>
+  <p class="kicker">鳞翅目 · 手绘标本图录</p>
+  <h1>蝶</h1>
+  <p class="lede">十四种蝴蝶，各自带着不同的翅形、翅脉与颜色。轻点一只，凑近看它的名字、产地与翼展。</p>
+  <button class="cta" id="toGallery" type="button">开始翻阅图鉴 <span>↓</span></button>
+  <div class="hero-foot">LEPIDOPTERA · 14 SPECIMENS</div>
+  <p class="hero-note">翅色仅为图鉴示意，并非绝对精确的分类学图版。</p>
+</header>
+
+<main>
+  <section class="gallery" id="gallery">
+    <div class="gal-head">
+      <h2>图鉴</h2>
+      <p>十四种 · 点开看详情</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <button class="m-close" id="mClose" type="button" aria-label="关闭">×</button>
+    <div class="m-art" id="mArt"></div>
+    <div class="m-body">
+      <p class="m-kicker" id="mKicker"></p>
+      <h2 id="mName"></h2>
+      <p class="m-latin" id="mLatin"></p>
+      <p class="m-note" id="mNote"></p>
+      <dl class="m-facts">
+        <div><dt>分布</dt><dd id="mWhere"></dd></div>
+        <div><dt>翼展</dt><dd id="mSpan"></dd></div>
+        <div><dt>科</dt><dd id="mFam"></dd></div>
+      </dl>
+      <div class="m-pal" id="mPal" aria-hidden="true"></div>
+    </div>
+    <div class="m-nav">
+      <button id="mPrev" type="button">‹ 上一种</button>
+      <span class="m-count" id="mCount"></span>
+      <button id="mNext" type="button">下一种 ›</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>作图说明：蝴蝶为矢量手绘示意，依据公开的物种形态特征（翅形、色斑、尾突）归纳；物种分布与翼展为公开资料的常见区间。</p>
+  <p>字体与脚本：页面可离线打开；动画依赖 GSAP（CDN），无网络时仅静态显示。</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- 物种数据 ---------------- */
+  var SPECIES = [
+    {id:'morpho', zh:'大蓝闪蝶', latin:'Morpho menelaus', fam:'蛱蝶科', where:'中美洲 · 南美洲雨林', span:'12 – 15 cm',
+     note:'翅面没有蓝色色素，靠鳞片结构折射出这一整片电光蓝，角度一变，光就换了位置。', wing:'#173fbf', sheen:'#63a4ff', edge:'#0c1020', dots:'#f2f6ff', pat:['edge','dots']},
+    {id:'monarch', zh:'君主斑蝶', latin:'Danaus plexippus', fam:'蛱蝶科', where:'北美洲 → 墨西哥越冬地', span:'9.5 – 11 cm',
+     note:'橙底、黑脉、白点镶边。每年秋天，数亿只沿着同一路线南迁数千公里。', wing:'#e07a1a', vein:'#191712', edge:'#191712', dots:'#f6efe2', pat:['veins','edge','dots']},
+    {id:'aureus', zh:'金斑喙凤蝶', latin:'Teinopalpus aureus', fam:'凤蝶科', where:'中国南方山地', span:'9 – 11 cm',
+     note:'国家一级保护物种，黑底上嵌着金绿色斑块，尾突修长。', wing:'#15150f', patch:'#d9b24c', edge:'#080807', pat:['patch','tails','edge']},
+    {id:'maackii', zh:'绿带翠凤蝶', latin:'Papilio maackii', fam:'凤蝶科', where:'中国东部 · 日本 · 朝鲜半岛', span:'10 – 13 cm',
+     note:'墨绿的翅面会随呼吸般的角度泛出金属光泽，中间横过一条淡绿带。', wing:'#0e2219', sheen:'#2d6c4c', band:'#a9d9bb', edge:'#081310', pat:['band','tails','edge']},
+    {id:'sarpedon', zh:'青凤蝶', latin:'Graphium sarpedon', fam:'凤蝶科', where:'东亚 · 东南亚', span:'7 – 8.5 cm',
+     note:'黑底上一道青蓝斜带，飞得快，常成群在水边吸水。', wing:'#14171b', band:'#38c8d8', edge:'#0a0c0f', pat:['band','edge']},
+    {id:'priamus', zh:'鸟翼凤蝶', latin:'Ornithoptera priamus', fam:'凤蝶科', where:'新几内亚 · 澳大利亚北部', span:'15 – 18 cm',
+     note:'世界上最大的蝴蝶之一，绿翅间的金色斑块像镶贝母。', wing:'#11251a', sheen:'#4f9e5e', patch:'#d8b23c', edge:'#09110c', pat:['patch','tails','edge']},
+    {id:'biblis', zh:'红锯蛱蝶', latin:'Cethosia biblis', fam:'蛱蝶科', where:'南亚 · 中国南方', span:'7 – 8.5 cm',
+     note:'砖红底上铺着细密的黑色网纹，翅缘镶一道白边，像锯出来的花边。', wing:'#cf4a2c', rim:'#f4ecdc', edge:'#231812', pat:['lace','rim']},
+    {id:'inachus', zh:'枯叶蝶', latin:'Kallima inachus', fam:'蛱蝶科', where:'中国南方 · 喜马拉雅', span:'8 – 9 cm',
+     note:'合起翅膀就是一片枯叶：叶脉、叶柄、霉斑俱全。', wing:'#9a6a35', vein:'#4a2f18', edge:'#3d2816', pat:['leaf','edge']},
+    {id:'pyrene', zh:'橙粉蝶', latin:'Ixias pyrene', fam:'粉蝶科', where:'中国南方 · 东南亚', span:'5 – 6 cm',
+     note:'翅是橙黄渐变，翅尖一抹灰黑，飞起来像被阳光烫过的小纸片。', wing:'#f4b63f', patch:'#f0821c', edge:'#18160f', pat:['tan','edge']},
+    {id:'bianor', zh:'碧凤蝶', latin:'Papilio bianor', fam:'凤蝶科', where:'中国 · 日本', span:'10 – 13 cm',
+     note:'通体乌黑，翅面撒着一层细碎蓝绿鳞光。', wing:'#111419', sheen:'#27506e', dust:'#7fb0cf', edge:'#0a0c10', pat:['dust','tails','edge']},
+    {id:'machaon', zh:'金凤蝶', latin:'Papilio machaon', fam:'凤蝶科', where:'欧亚大陆 · 北美', span:'7.5 – 9 cm',
+     note:'明黄底上压着黑色条纹，后翅有红斑和长尾突。', wing:'#f2c519', stripe:'#15130f', eye:'#cf3a2c', edge:'#15130f', pat:['stripes','eye','tails','edge']},
+    {id:'polytes', zh:'玉带凤蝶', latin:'Papilio polytes', fam:'凤蝶科', where:'中国南方 · 东南亚', span:'9 – 10 cm',
+     note:'黑色翅面横过一条玉白带子，像系了一条合身的缎带。', wing:'#141416', band:'#efe9d9', edge:'#0b0b0d', pat:['band','tails','edge']},
+    {id:'indica', zh:'大红蛱蝶', latin:'Vanessa indica', fam:'蛱蝶科', where:'欧亚大陆', span:'5 – 6.5 cm',
+     note:'黑底上一道橙红横带，前翅还点着几颗白斑。', wing:'#15110f', band:'#d94b22', dots:'#f3ead8', edge:'#0b0a09', pat:['band','dots','edge']},
+    {id:'oto', zh:'透翅蝶', latin:'Greta oto', fam:'蛱蝶科', where:'中美洲', span:'5.5 – 6 cm',
+     note:'翅膜几乎透明，只剩深色翅脉与一道白斑。', wing:'#e9eff2', vein:'#3a2e2a', edge:'#5a4a44', pat:['glass']}
+  ];
+
+  /* ---------------- SVG 绘制 ---------------- */
+  function wingHalf(s, gid, mirror){
+    var has = function(k){ return s.pat.indexOf(k) !== -1; };
+    var fore = 'M100,72 C86,54 60,26 30,22 C20,36 26,58 46,72 C62,83 84,84 100,80 Z';
+    var hind = 'M100,82 C84,84 62,88 50,102 C42,116 56,132 74,126 C88,121 97,106 100,90 Z';
+    var tail = 'M84,124 C83,134 81,142 79,149 C86,143 92,134 95,124 Z';
+    var fillMain = s.sheen ? ('url(#' + gid + ')') : s.wing;
+    var ew = has('edge') ? 4 : 0;
+    var g = '';
+
+    g += '<path d="' + fore + '" fill="' + fillMain + '" stroke="' + (s.edge || '#000') + '" stroke-width="' + ew + '" stroke-linejoin="round"/>';
+    g += '<path d="' + hind + '" fill="' + fillMain + '" stroke="' + (s.edge || '#000') + '" stroke-width="' + ew + '" stroke-linejoin="round"' + (has('glass') ? ' opacity=".55"' : '') + '/>';
+
+    if (s.tail || has('tails')) {
+      g += '<path d="' + tail + '" fill="' + (has('glass') ? '#e4ebee' : s.wing) + '" stroke="' + (s.edge || '#000') + '" stroke-width="' + (ew ? 2.5 : 0) + '"/>';
+    }
+    if (s.band) {
+      g += '<path d="M84,58 C68,45 50,36 33,31 C30,39 30,45 32,50 C50,54 68,62 84,75 Z M97,88 C80,90 66,94 55,104 C58,110 62,113 67,115 C78,104 90,96 100,95 Z" fill="' + s.band + '" opacity=".95"/>';
+    }
+    if (has('patch') && s.patch) {
+      g += '<ellipse cx="56" cy="45" rx="21" ry="10" fill="' + s.patch + '" transform="rotate(-30 56 45)"/>';
+      g += '<ellipse cx="74" cy="107" rx="15" ry="9" fill="' + s.patch + '" transform="rotate(-18 74 107)" opacity=".95"/>';
+    }
+    if (has('veins') && s.vein) {
+      g += '<path d="M99,74 L44,32 M99,76 L33,45 M99,78 L42,61 M99,80 L60,74 M99,84 L60,96 M99,88 L72,112 M99,92 L84,120" stroke="' + s.vein + '" stroke-width="1.5" fill="none" opacity=".8"/>';
+    }
+    if (has('dots') && s.dots) {
+      var pts = [[34,28],[27,42],[34,56],[46,68],[60,76],[52,100],[56,116],[70,122],[85,118]];
+      g += pts.map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="' + s.dots + '"/>'; }).join('');
+    }
+    if (has('eye') && s.eye) {
+      g += '<circle cx="74" cy="108" r="7" fill="' + s.eye + '" opacity=".92"/><circle cx="74" cy="108" r="3" fill="#171310"/>';
+    }
+    if (has('lace')) {
+      g += '<path d="M38,40 Q56,36 62,52 M34,54 Q52,52 60,66 M50,96 Q66,92 74,106 M64,90 Q78,96 84,112" stroke="' + s.edge + '" stroke-width="2.2" fill="none" opacity=".85"/>';
+    }
+    if (has('rim') && s.rim) {
+      g += '<path d="' + fore + '" fill="none" stroke="' + s.rim + '" stroke-width="2" opacity=".8"/>';
+      g += '<path d="' + hind + '" fill="none" stroke="' + s.rim + '" stroke-width="2" opacity=".8"/>';
+    }
+    if (has('leaf') && s.vein) {
+      g += '<path d="M99,80 C76,74 54,66 38,54" stroke="' + s.vein + '" stroke-width="1.8" fill="none" opacity=".8"/>';
+      g += '<path d="M66,62 L62,76 M78,70 L74,86 M88,78 L84,96 M46,60 L44,72" stroke="' + s.vein + '" stroke-width="1.2" fill="none" opacity=".6"/>';
+      g += '<circle cx="52" cy="52" r="4" fill="' + s.vein + '" opacity=".3"/>';
+    }
+    if (has('tan') && s.patch) {
+      g += '<ellipse cx="46" cy="40" rx="19" ry="13" fill="' + s.patch + '" opacity=".9" transform="rotate(-28 46 40)"/>';
+      g += '<path d="M30,22 C20,36 26,58 46,72 C37,61 33,44 38,30 Z" fill="' + s.edge + '"/>';
+    }
+    if (has('dust') && s.dust) {
+      var dust = [[44,40],[52,34],[36,48],[48,54],[58,46],[40,60],[54,66],[64,58],[34,36],[60,72],[70,84],[58,88],[48,72],[42,84],[66,100],[78,112]];
+      g += dust.map(function(p, i){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i % 3 === 0 ? 1.7 : 1.2) + '" fill="' + s.dust + '" opacity=".65"/>'; }).join('');
+    }
+    if (has('stripes') && s.stripe) {
+      g += '<path d="M46,26 L40,58 M58,30 L52,64 M34,34 L30,56 M64,40 L60,72 M56,92 L50,112 M70,96 L64,120" stroke="' + s.stripe + '" stroke-width="4.5" fill="none"/>';
+    }
+
+    if (mirror) return '<g transform="translate(200,0) scale(-1,1)">' + g + '</g>';
+    return g;
+  }
+
+  function butterflySVG(s, extraClass){
+    var gid = 'bfg-' + s.id;
+    var defs = s.sheen
+      ? '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + s.wing + '"/>' +
+        '<stop offset=".55" stop-color="' + s.sheen + '"/>' +
+        '<stop offset="1" stop-color="' + s.wing + '"/>' +
+        '</linearGradient></defs>'
+      : '';
+    var body = '' +
+      '<g class="bf-body">' +
+        '<ellipse cx="100" cy="86" rx="4.2" ry="22" fill="#201a14"/>' +
+        '<circle cx="100" cy="60" r="5" fill="#201a14"/>' +
+        '<path d="M98,56 C94,46 88,40 80,36 M102,56 C106,46 112,40 120,36" stroke="#201a14" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="80" cy="35.5" r="1.6" fill="#201a14"/><circle cx="120" cy="35.5" r="1.6" fill="#201a14"/>' +
+      '</g>';
+    return '<svg class="bf' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 200 155" role="img" aria-label="' + s.zh + ' ' + s.latin + '">' +
+      defs +
+      '<g class="wings">' + wingHalf(s, gid, false) + wingHalf(s, gid, true) + '</g>' +
+      body +
+      '</svg>';
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  var grid = document.getElementById('grid');
+  grid.innerHTML = SPECIES.map(function(s, i){
+    var no = (i + 1 < 10 ? '0' : '') + (i + 1);
+    return '<button class="spec" type="button" data-id="' + s.id + '" aria-label="查看 ' + s.zh + '">' +
+      '<div class="spec-art">' + butterflySVG(s) + '</div>' +
+      '<div class="spec-meta"><span class="spec-no">' + no + '</span>' +
+      '<span class="spec-name">' + s.zh + '</span>' +
+      '<span class="spec-latin">' + s.latin + '</span></div>' +
+      '</button>';
+  }).join('');
+
+  /* hero 群蝶 */
+  var flock = document.getElementById('flock');
+  var flockLayout = [
+    ['morpho', 70, 14, 122, .95], ['monarch', 80, 58, 84, .92], ['maackii', 58, 32, 98, .85],
+    ['machaon', 86, 6, 66, .82], ['sarpedon', 22, 12, 60, .72], ['polytes', 30, 64, 78, .68],
+    ['inachus', 50, 84, 66, .62], ['priamus', 88, 84, 58, .7]
+  ];
+  flock.innerHTML = flockLayout.map(function(f){
+    var sp = SPECIES.filter(function(s){ return s.id === f[0]; })[0];
+    return '<div class="flock-item" style="--x:' + f[1] + '%;--y:' + f[2] + '%;--w:' + f[3] + 'px;--o:' + f[4] + '">' + butterflySVG(sp) + '</div>';
+  }).join('');
+
+  /* ---------------- 模态框 ---------------- */
+  var modal = document.getElementById('modal');
+  var mArt = document.getElementById('mArt');
+  var mName = document.getElementById('mName');
+  var mLatin = document.getElementById('mLatin');
+  var mNote = document.getElementById('mNote');
+  var mWhere = document.getElementById('mWhere');
+  var mSpan = document.getElementById('mSpan');
+  var mFam = document.getElementById('mFam');
+  var mKicker = document.getElementById('mKicker');
+  var mPal = document.getElementById('mPal');
+  var mCount = document.getElementById('mCount');
+  var current = -1;
+  var lastFocus = null;
+
+  function paletteOf(s){
+    var arr = [s.wing, s.sheen, s.band, s.patch, s.eye, s.vein, s.edge].filter(Boolean);
+    var seen = {};
+    return arr.filter(function(c){ if (seen[c]) return false; seen[c] = 1; return true; });
+  }
+
+  function fillModal(idx){
+    var s = SPECIES[idx];
+    current = idx;
+    mArt.innerHTML = butterflySVG(s);
+    mName.textContent = s.zh;
+    mLatin.textContent = s.latin;
+    mNote.textContent = s.note;
+    mWhere.textContent = s.where;
+    mSpan.textContent = s.span;
+    mFam.textContent = s.fam;
+    mKicker.textContent = 'No. ' + ((idx + 1 < 10 ? '0' : '') + (idx + 1)) + ' · ' + s.fam;
+    mCount.textContent = (idx + 1) + ' / ' + SPECIES.length;
+    mPal.innerHTML = paletteOf(s).map(function(c){ return '<i style="background:' + c + '"></i>'; }).join('');
+  }
+
+  function openModal(idx, fromEl){
+    if (fromEl) lastFocus = fromEl;
+    fillModal(idx);
+    modal.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    if (window.gsap && !reduced) {
+      gsap.fromTo('.sheet', {y: 26, opacity: 0, scale: .98}, {y: 0, opacity: 1, scale: 1, duration: .45, ease: 'power3.out'});
+      gsap.fromTo('#mArt .bf', {opacity: 0, y: 10}, {opacity: 1, y: 0, duration: .5, delay: .12, ease: 'power2.out'});
+    }
+    flapAll(mArt);
+    var closeBtn = document.getElementById('mClose');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeModal(){
+    modal.hidden = true;
+    document.documentElement.style.overflow = '';
+    if (lastFocus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  grid.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.spec') : null;
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var idx = 0;
+    SPECIES.forEach(function(s, i){ if (s.id === id) idx = i; });
+    openModal(idx, btn);
+  });
+
+  document.getElementById('mClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function(e){
+    if (modal.hidden) return;
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowRight') { fillModal((current + 1) % SPECIES.length); flapAll(mArt); }
+    if (e.key === 'ArrowLeft') { fillModal((current - 1 + SPECIES.length) % SPECIES.length); flapAll(mArt); }
+  });
+  document.getElementById('mNext').addEventListener('click', function(){ fillModal((current + 1) % SPECIES.length); flapAll(mArt); });
+  document.getElementById('mPrev').addEventListener('click', function(){ fillModal((current - 1 + SPECIES.length) % SPECIES.length); flapAll(mArt); });
+
+  document.getElementById('toGallery').addEventListener('click', function(){
+    document.getElementById('gallery').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
+  });
+
+  /* ---------------- 动效 ---------------- */
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = !!window.gsap;
+
+  function flap(el){
+    if (!hasGsap || reduced) return;
+    var wings = el.querySelectorAll('.bf .wings');
+    wings.forEach(function(w, i){
+      gsap.killTweensOf(w);
+      gsap.fromTo(w, {scaleX: 1}, {scaleX: .64, transformOrigin: '100px 80px', duration: .26 + (i % 5) * .04, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * .17});
+    });
+  }
+  function flapAll(root){
+    if (!hasGsap || reduced) return;
+    var nodes = (root || document).querySelectorAll('.bf');
+    nodes.forEach(function(n){ flap(n); });
+  }
+
+  if (hasGsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+  if (hasGsap && !reduced) {
+    /* 拍翅：只给 hero 群蝶（卡片悬停时才扇，省性能） */
+    flapAll(flock);
+
+    /* hero 群飞：随机漂移 + 轻微转动 */
+    document.querySelectorAll('.flock-item').forEach(function(el, i){
+      var dur = 7 + (i % 5) * 1.4;
+      gsap.to(el, {x: (i % 2 ? 1 : -1) * (36 + i * 9), y: (i % 3 ? -1 : 1) * (24 + (i % 4) * 14), duration: dur, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: i * .4});
+      gsap.to(el, {rotation: (i % 2 ? 1 : -1) * (10 + i * 2), duration: dur * .6, repeat: -1, yoyo: true, ease: 'sine.inOut'});
+    });
+
+    /* 滚动入场 */
+    if (window.ScrollTrigger) {
+      gsap.utils.toArray('.spec').forEach(function(el, i){
+        gsap.from(el, {y: 26, autoAlpha: 0, duration: .7, ease: 'power2.out',
+          scrollTrigger: {trigger: el, start: 'top 92%', once: true}});
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
